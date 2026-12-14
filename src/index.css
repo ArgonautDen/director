@@ -13,3 +13,8 @@ html {
 body {
   background: #f0ede8;
 }
+
+.site-shell {
+  min-height: 100vh;
+  padding: clamp(8px, 3vw, 32px);
+}

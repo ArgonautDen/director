@@ -1,8 +1,12 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
+import episodePoster from '../../assets/episode-1-poster.webp';
+import episode2Poster from '../../assets/episode-2-poster.webp';
+import episode3Poster from '../../assets/episode-3-poster.webp';
+import episode4Poster from '../../assets/episode-4-poster.webp';
 import './ProjectsPage.css';
 
 /* ─── DATA ──────────────────────────────────────────────────
-   Замените videoSrc на реальные пути к файлам или YouTube/Vimeo.
+   videoSrc — адрес видеофайла, embedSrc — адрес встроенного плеера.
    poster — превью-кадр для <video>, тоже заменяется на реальное фото.
 ─────────────────────────────────────────────────────────── */
 const PROJECTS = [
@@ -14,14 +18,13 @@ const PROJECTS = [
     genre: 'Короткий метр',
     duration: '12 мин',
     location: 'Ладога, Россия',
-    videoSrc: null,            // замените на './videos/tihy-bereg.mp4' или embed URL
-    poster: null,              // замените на './img/poster-1.jpg'
+    embedSrc: 'https://drive.google.com/file/d/1E2aFeMnOdxgRsbdhfMuaMvGif9fl4_Li/preview',
+    poster: episodePoster,
     thumb: 1,
     description:
       'Восемь дней на берегу Ладожского озера. Фильм о женщине, которая каждое утро приходит к воде и ни разу не заходит в неё.',
     details:
       'Снят на 16 мм плёнку. Мировая премьера на «Кинотавре», программа короткого метра. Отобран на Short Film Corner в Каннах, показан на Beat Film Festival.',
-    awards: ['Кинотавр 2023', 'Short Film Corner, Cannes'],
   },
   {
     id: 'dom-u-reki',
@@ -31,14 +34,13 @@ const PROJECTS = [
     genre: 'Документальное',
     duration: '58 мин',
     location: 'Астраханская область',
-    videoSrc: null,
-    poster: null,
+    embedSrc: 'https://drive.google.com/file/d/1T_gPfOmJ65LRjNA00XJg604y7G9HHOKd/preview',
+    poster: episode2Poster,
     thumb: 2,
     description:
       'Трёхлетнее наблюдение за семьёй речников на Волге. Без голоса за кадром, без музыки — только время и река.',
     details:
       'Съёмки велись тремя экспедициями по 3–4 месяца. Монтаж занял год. Фильм показан на Artdocfest и фестивале «Зеркало».',
-    awards: ['Artdocfest 2022', 'Фестиваль «Зеркало»'],
   },
   {
     id: 'utro-v-gorode',
@@ -48,14 +50,13 @@ const PROJECTS = [
     genre: 'Рекламный',
     duration: '3 мин',
     location: 'Москва',
-    videoSrc: null,
-    poster: null,
+    embedSrc: 'https://drive.google.com/file/d/1ectbJ0ZCZmowti5vgpt66Bi2HKdYTnaD/preview',
+    poster: episode3Poster,
     thumb: 3,
     description:
       'Рекламный фильм для архитектурного бюро. Город в пять утра — как он существует до людей.',
     details:
       'Съёмка в течение двух недель в разное время суток. Специальный грант на производство.',
-    awards: [],
   },
   {
     id: 'pole',
@@ -65,42 +66,72 @@ const PROJECTS = [
     genre: 'Экспериментальное',
     duration: '22 мин',
     location: 'Курская область',
-    videoSrc: null,
-    poster: null,
+    embedSrc: 'https://drive.google.com/file/d/1gcYbvSNB8RLe6-jhV-I6cjgXobLIF_Nx/preview',
+    poster: episode4Poster,
     thumb: 1,
     description:
       'Учебная работа, ставшая фестивальной. Поле подсолнухов как метафора ожидания.',
     details:
       'Дипломный проект мастерской ВГИК. Отмечен на смотре студенческих работ.',
-    awards: ['ВГИК — лучший студенческий фильм 2021'],
   },
 ];
 
 /* ─── ACCORDION ITEM ────────────────────────────────────── */
 
-function ProjectItem({ project, isOpen, onOpen, index }) {
-  const [hovered, setHovered] = useState(false);
+function EmbeddedVideo({ project }) {
+  const [started, setStarted] = useState(false);
+  const [playerLoaded, setPlayerLoaded] = useState(false);
 
   return (
+    <div className="proj__video-wrap proj__embed">
+      {started && (
+        <iframe
+          className="proj__video"
+          src={project.embedSrc}
+          title="Тестовый ролик с Google Диска"
+          allow="autoplay; fullscreen"
+          allowFullScreen
+          onLoad={() => setPlayerLoaded(true)}
+        />
+      )}
+      {!playerLoaded && (
+        <button
+          type="button"
+          className="proj__embed-start"
+          disabled={started}
+          onClick={() => setStarted(true)}
+        >
+          <img src={project.poster} alt="" />
+          <span>{started ? 'Загружается…' : 'Смотреть тестовый ролик'}</span>
+        </button>
+      )}
+    </div>
+  );
+}
+
+function ProjectItem({ project, isOpen, onOpen }) {
+  return (
     <div
-      className={`proj__item${isOpen ? ' proj__item--open' : ''}${hovered && !isOpen ? ' proj__item--hover' : ''}`}
-      onMouseEnter={() => setHovered(true)}
-      onMouseLeave={() => setHovered(false)}
-      onClick={onOpen}
-      style={{ animationDelay: `${index * 60}ms` }}
+      className={`proj__item${isOpen ? ' proj__item--open' : ''}`}
+      data-reveal
     >
-      <div className="proj__strip">
+      <button type="button" className="proj__strip" aria-expanded={isOpen} onClick={onOpen}>
         <span className="proj__strip-index">{project.index}</span>
-        <h2 className="proj__strip-title">{project.title}</h2>
+        <span className="proj__strip-title">
+          {project.poster && (
+            <img className="proj__strip-preview" src={project.poster} alt="" width="68" height="38" />
+          )}
+          <span>{project.title}</span>
+        </span>
         <span className="proj__strip-genre">{project.genre}</span>
         <span className="proj__strip-year">{project.year}</span>
-        <div className="proj__strip-arrow" aria-hidden="true">
-          <div className="proj__arrow-icon" />
-        </div>
-      </div>
+        <span className="proj__strip-arrow" aria-hidden="true">
+          <span className="proj__arrow-icon" />
+        </span>
+      </button>
 
       {/* ── expanded panel ── */}
-      <div className="proj__panel">
+      <div className="proj__panel" inert={!isOpen}>
         <div className="proj__panel-inner">
 
           {/* Left: meta + description */}
@@ -124,44 +155,34 @@ function ProjectItem({ project, isOpen, onOpen, index }) {
 
             <p className="proj__desc">{project.description}</p>
             <p className="proj__details">{project.details}</p>
-
-            {project.awards.length > 0 && (
-              <div className="proj__awards">
-                <p className="proj__awards-label">Показы и награды</p>
-                <div className="proj__awards-list">
-                  {project.awards.map((a) => (
-                    <span key={a} className="proj__award-chip">{a}</span>
-                  ))}
-                </div>
-              </div>
-            )}
           </div>
 
           {/* Right: video */}
           <div className="proj__panel-right">
-            <div className="proj__video-wrap">
-              {project.videoSrc ? (
-                <video
-                  className="proj__video"
-                  src={project.videoSrc}
-                  poster={project.poster}
-                  controls
-                  preload="none"
-                  playsInline
-                />
-              ) : (
-                /* Placeholder — убрать когда добавите реальное видео */
-                <div className={`proj__video-placeholder proj__video-placeholder--${project.thumb}`}>
-                  <div className="proj__placeholder-play">
-                    <div className="proj__placeholder-triangle" />
+            {project.embedSrc ? (
+              isOpen && <EmbeddedVideo project={project} />
+            ) : (
+              <div className="proj__video-wrap">
+                {project.videoSrc ? (
+                  <video
+                    className="proj__video"
+                    src={project.videoSrc}
+                    poster={project.poster}
+                    controls
+                    preload="none"
+                    playsInline
+                  />
+                ) : (
+                  /* Placeholder — убрать когда добавите реальное видео */
+                  <div className={`proj__video-placeholder proj__video-placeholder--${project.thumb}`}>
+                    <span className="proj__placeholder-label">
+                      {project.title}<br />
+                      <span className="proj__placeholder-sub">{project.duration} · {project.year}</span>
+                    </span>
                   </div>
-                  <span className="proj__placeholder-label">
-                    {project.title}<br />
-                    <span className="proj__placeholder-sub">{project.duration} · {project.year}</span>
-                  </span>
-                </div>
-              )}
-            </div>
+                )}
+              </div>
+            )}
           </div>
 
         </div>
@@ -173,38 +194,22 @@ function ProjectItem({ project, isOpen, onOpen, index }) {
 /* ─── MAIN ──────────────────────────────────────────────── */
 
 export default function ProjectsPage() {
-  const [openId, setOpenId] = useState(PROJECTS[0].id); // первый открыт по умолчанию
-  const [visible, setVisible] = useState(false);
-
-  useEffect(() => {
-    const raf = requestAnimationFrame(() => setVisible(true));
-    return () => cancelAnimationFrame(raf);
-  }, []);
-
+  const [openId, setOpenId] = useState(null);
   function handleOpen(id) {
     setOpenId((prev) => (prev === id ? null : id));
   }
 
   return (
-    <div className={`proj${visible ? ' proj--visible' : ''}`}>
+    <div className="proj">
 
       {/* ── Page header ── */}
-      <div className="proj__header">
-        <div className="proj__header-geo" aria-hidden="true">
-          <div className="proj__geo-bar" />
-        </div>
-        <div className="proj__header-text">
-          <p className="proj__header-eyebrow">Работы</p>
-          <h1 className="proj__header-h1">Projects</h1>
-        </div>
-        <div className="proj__header-count">
-          <span className="proj__header-num">{String(PROJECTS.length).padStart(2, '0')}</span>
-          <span className="proj__header-num-label">Работ</span>
-        </div>
-      </div>
+      <header className="proj__header" data-reveal>
+        <p className="proj__header-eyebrow">Демонстрационные примеры</p>
+        <h1 className="proj__header-h1">Работы</h1>
+      </header>
 
       {/* ── Column headers ── */}
-      <div className="proj__cols-head">
+      <div className="proj__cols-head" data-reveal>
         <span className="proj__ch proj__ch--index">#</span>
         <span className="proj__ch proj__ch--title">Название</span>
         <span className="proj__ch proj__ch--genre">Жанр</span>
@@ -214,11 +219,10 @@ export default function ProjectsPage() {
 
       {/* ── Accordion list ── */}
       <div className="proj__list">
-        {PROJECTS.map((project, i) => (
+        {PROJECTS.map((project) => (
           <ProjectItem
             key={project.id}
             project={project}
-            index={i}
             isOpen={openId === project.id}
             onOpen={() => handleOpen(project.id)}
           />
