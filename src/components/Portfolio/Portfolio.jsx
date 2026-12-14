@@ -63,23 +63,86 @@ function getActivePage() {
   return NAV_LINKS.find(({ hash }) => hash === window.location.hash)?.page ?? 'about';
 }
 
-function Nav({ activePage }) {
+function NavLinks({ activePage, onNavigate }) {
   return (
-    <nav className="portfolio__nav" aria-label="Главная навигация">
-      <a className="portfolio__nav-brand" href="#" aria-label="Редько, главная">
-        <span className="portfolio__nav-clapper" aria-hidden="true" />
-        <span className="portfolio__nav-name">Редько</span>
-      </a>
-      <ul className="portfolio__nav-links">
-        {NAV_LINKS.map(({ page, hash, label }) => (
-          <li key={page}>
-            <a href={hash || '#'} aria-current={activePage === page ? 'page' : undefined}>
-              {label}
-            </a>
-          </li>
-        ))}
-      </ul>
-    </nav>
+    <ul className="portfolio__nav-links">
+      {NAV_LINKS.map(({ page, hash, label }) => (
+        <li key={page}>
+          <a
+            href={hash || '#'}
+            aria-current={activePage === page ? 'page' : undefined}
+            onClick={onNavigate}
+          >
+            {label}
+          </a>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function Nav({ activePage }) {
+  const headerRef = useRef(null);
+  const toggleRef = useRef(null);
+  const [floating, setFloating] = useState(false);
+  const [open, setOpen] = useState(false);
+
+  useEffect(() => {
+    function syncFloatingMenu() {
+      const headerPassed = headerRef.current.getBoundingClientRect().bottom <= 0;
+      setFloating(headerPassed);
+      if (!headerPassed) setOpen(false);
+    }
+
+    syncFloatingMenu();
+    window.addEventListener('scroll', syncFloatingMenu, { passive: true });
+    window.addEventListener('resize', syncFloatingMenu);
+    return () => {
+      window.removeEventListener('scroll', syncFloatingMenu);
+      window.removeEventListener('resize', syncFloatingMenu);
+    };
+  }, []);
+
+  function closeMenu() {
+    setOpen(false);
+    toggleRef.current.focus();
+  }
+
+  function handleMenuKey(event) {
+    if (event.key === 'Escape' && open) closeMenu();
+  }
+
+  return (
+    <>
+      <nav className="portfolio__nav" aria-label="Главная навигация" ref={headerRef}>
+        <a className="portfolio__nav-brand" href="#" aria-label="Редько, главная">
+          <span className="portfolio__nav-clapper" aria-hidden="true" />
+          <span className="portfolio__nav-name">Редько</span>
+        </a>
+        <NavLinks activePage={activePage} />
+      </nav>
+      <div
+        className="portfolio__floating-menu"
+        data-visible={floating}
+        inert={!floating}
+        onKeyDown={handleMenuKey}
+      >
+        <button
+          className="portfolio__menu-toggle"
+          type="button"
+          ref={toggleRef}
+          aria-label={open ? 'Закрыть меню' : 'Открыть меню'}
+          aria-expanded={open}
+          aria-controls="floating-navigation"
+          onClick={() => setOpen(!open)}
+        >
+          <span aria-hidden="true" />
+        </button>
+        <nav id="floating-navigation" aria-label="Меню при прокрутке" hidden={!open}>
+          <NavLinks activePage={activePage} onNavigate={closeMenu} />
+        </nav>
+      </div>
+    </>
   );
 }
 
